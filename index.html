@@ -1,0 +1,502 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Atlas Inteligente de Garrafadas Amazônicas</title>
+    <!-- Fontes Modernas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;700&family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-deep: #022c22;
+            --forest-light: #064e3b;
+            --accent-lime: #a3e635;
+            --clay-orange: #d97706;
+            --glass: rgba(255, 255, 255, 0.04);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f0fdf4;
+            --text-dim: #94a3b8;
+            --ai-glow: #4ade80;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(163, 230, 53, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(6, 78, 59, 0.3) 0%, transparent 50%);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        header {
+            padding: 40px 20px 20px;
+            text-align: center;
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            color: var(--accent-lime);
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        .logo span {
+            color: white;
+            font-weight: 300;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 15px 100px;
+        }
+
+        /* Buscador Estilo Pílula */
+        .search-container {
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+            margin-bottom: 30px;
+        }
+
+        .search-wrapper {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            padding: 8px 20px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .search-wrapper:focus-within {
+            border-color: var(--accent-lime);
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
+        }
+
+        input {
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 12px;
+            font-size: 1rem;
+            flex: 1;
+            outline: none;
+        }
+
+        input::placeholder {
+            color: var(--text-dim);
+        }
+
+        /* Filtros Rápidos */
+        .filters {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 10px 0 20px;
+            scrollbar-width: none;
+        }
+        
+        .filters::-webkit-scrollbar { display: none; }
+
+        .filter-chip {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: var(--text-dim);
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .filter-chip.active {
+            background: var(--accent-lime);
+            color: var(--bg-deep);
+            border-color: var(--accent-lime);
+            font-weight: 700;
+        }
+
+        /* Card Comparativo */
+        .atlas-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            padding: 24px;
+            margin-bottom: 24px;
+            animation: fadeIn 0.6s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .card-title h2 {
+            margin: 0;
+            font-size: 1.4rem;
+            color: var(--accent-lime);
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .card-title span {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            display: block;
+            margin-top: 4px;
+        }
+
+        /* Dual Column Layout */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .section-box {
+            padding: 18px;
+            border-radius: 24px;
+            font-size: 0.9rem;
+            position: relative;
+        }
+
+        .feira-box {
+            background: rgba(217, 119, 6, 0.08);
+            border: 1px solid rgba(217, 119, 6, 0.2);
+        }
+
+        .lab-box {
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        h3 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .feira-box h3 { color: var(--clay-orange); }
+        .lab-box h3 { color: #38bdf8; }
+
+        .relato-texto {
+            font-style: italic;
+            color: #cbd5e1;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .chemical-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .chem-tag {
+            font-size: 0.7rem;
+            background: rgba(56, 189, 248, 0.2);
+            padding: 3px 8px;
+            border-radius: 6px;
+            color: #7dd3fc;
+        }
+
+        /* Voz da IA */
+        .ai-insight {
+            background: linear-gradient(135deg, rgba(163, 230, 53, 0.15) 0%, transparent 100%);
+            border: 1px solid rgba(163, 230, 53, 0.3);
+            border-radius: 20px;
+            padding: 16px;
+            margin-top: 20px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .ai-icon {
+            background: var(--accent-lime);
+            color: var(--bg-deep);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.7rem;
+            flex-shrink: 0;
+            box-shadow: 0 0 15px rgba(163, 230, 53, 0.4);
+        }
+
+        .ai-content {
+            font-size: 0.85rem;
+            color: #e2e8f0;
+        }
+
+        .ai-content strong {
+            color: var(--accent-lime);
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* Empty State */
+        .no-results {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--text-dim);
+        }
+
+        /* Nav Tab Mobile Fix */
+        .bottom-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            padding: 10px 30px;
+            border-radius: 40px;
+            display: flex;
+            gap: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .nav-item {
+            color: var(--text-dim);
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            color: var(--accent-lime);
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <p class="logo">ATLAS<span>AMAZÔNICO</span></p>
+        <p style="font-size: 0.8rem; opacity: 0.6; margin-top: 5px;">Sistematização de Saberes Tradicionais & Fitoquímica</p>
+    </header>
+
+    <div class="container">
+        
+        <div class="search-container">
+            <div class="search-wrapper">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent-lime)"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="mainSearch" placeholder="Busque 'saúde da mulher', 'alcaloides'..." oninput="filterResults()">
+            </div>
+            
+            <div class="filters">
+                <div class="filter-chip active" onclick="setFilter(this, 'todos')">Todas</div>
+                <div class="filter-chip" onclick="setFilter(this, 'ver-o-peso')">Ver-o-Peso</div>
+                <div class="filter-chip" onclick="setFilter(this, 'feira-produtor')">Feira do Produtor</div>
+                <div class="filter-chip" onclick="setFilter(this, 'rituais')">Com Rituais</div>
+            </div>
+        </div>
+
+        <div id="resultsList">
+            <!-- Cards gerados por JavaScript -->
+        </div>
+
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active">●</div>
+        <div class="nav-item">◈</div>
+        <div class="nav-item">⬡</div>
+    </div>
+
+    <script>
+        // Base de Dados Estruturada
+        const atlasData = [
+            {
+                id: 1,
+                nome: "Saúde da Mulher",
+                local: "Feira do Produtor, Manaus",
+                feiraId: "feira-produtor",
+                tags: ["Ginecologia", "Anti-inflamatório"],
+                ritual: true,
+                tradicao: {
+                    vendedor: "Dona Debora",
+                    relato: "Essa aqui limpa o corpo por dentro. É o segredo das antigas para quem quer engravidar ou está com inflamação.",
+                    preparo: "Enterrar na areia por 3 dias e tomar em jejum, sem comer remoso (porco ou peixe liso) durante o tratamento."
+                },
+                laboratorio: {
+                    compostos: ["Taninos Condensados", "Flavonoides", "Saponinas"],
+                    ph: "4.5",
+                    densidade: "1.025 g/cm³",
+                    validacao: "A presença de taninos valida a ação adstringente e cicatrizante relatada para tecidos internos."
+                },
+                insightIA: "A correlação entre o ritual de 'não comer remoso' e o perfil fitoquímico sugere uma estratégia de redução de carga inflamatória dietética enquanto os flavonoides atuam na regulação sistêmica."
+            },
+            {
+                id: 2,
+                nome: "Levanta Lázaro",
+                local: "Ver-o-Peso, Belém",
+                feiraId: "ver-o-peso",
+                tags: ["Energético", "Alcaloides"],
+                ritual: false,
+                tradicao: {
+                    vendedor: "Seu Jorge Raizeiro",
+                    relato: "Pode estar no chão, se tomar um cálice desse aqui você levanta e trabalha o dia todo no sol quente.",
+                    preparo: "Preparado com vinho branco ou cachaça de boa qualidade, curtido no escuro."
+                },
+                laboratorio: {
+                    compostos: ["Alcaloides (Cafeína/Teobromina)", "Glicosídeos"],
+                    ph: "3.8",
+                    densidade: "1.080 g/cm³",
+                    validacao: "Detecção de alcaloides psicoestimulantes compatíveis com Guaraná e Catuaba."
+                },
+                insightIA: "A extração em meio alcoólico (vinho/cachaça) maximiza a solubilidade dos alcaloides identificados, confirmando a eficácia do método de preparo tradicional para fins estimulantes."
+            },
+            {
+                id: 3,
+                nome: "Sete Sangrias",
+                local: "Feira da Panair, Manaus",
+                feiraId: "rituais",
+                tags: ["Depurativo", "Pressão Alta"],
+                ritual: true,
+                tradicao: {
+                    vendedor: "Mestre Raimundo",
+                    relato: "Serve para ralear o sangue grosso e tirar a quentura da cabeça que causa a pressão subir.",
+                    preparo: "Rezar o 'Pai Nosso' enquanto mistura as ervas. Tomar apenas no pôr do sol."
+                },
+                laboratorio: {
+                    compostos: ["Glicosídeos Cardiotônicos", "Flavonoides"],
+                    ph: "5.1",
+                    densidade: "1.012 g/cm³",
+                    validacao: "Identificados compostos com potencial diurético e vasodilatador."
+                },
+                insightIA: "A 'quentura da cabeça' descrita é uma manifestação comum de hipertensão. Os glicosídeos detectados no laboratório oferecem suporte farmacológico direto para essa condição."
+            }
+        ];
+
+        let currentFilter = 'todos';
+
+        function renderCards(data) {
+            const list = document.getElementById('resultsList');
+            list.innerHTML = "";
+
+            if (data.length === 0) {
+                list.innerHTML = '<div class="no-results">Nenhum rastro de saber encontrado nesta busca...</div>';
+                return;
+            }
+
+            data.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'atlas-card';
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-title">
+                            <h2>${item.nome}</h2>
+                            <span>${item.local}</span>
+                        </div>
+                        ${item.ritual ? '<span style="color:var(--ethno-gold); font-size:1.2rem">✦</span>' : ''}
+                    </div>
+
+                    <div class="comparison-grid">
+                        <div class="section-box feira-box">
+                            <h3><span style="font-size:1rem">🏺</span> Saber da Feira</h3>
+                            <span class="relato-texto">"${item.tradicao.relato}"</span>
+                            <div style="font-size: 0.8rem; margin-top:8px;">
+                                <strong>Preparo:</strong> ${item.tradicao.preparo}
+                            </div>
+                        </div>
+
+                        <div class="section-box lab-box">
+                            <h3><span style="font-size:1rem">🔬</span> Análise Lab</h3>
+                            <div class="chemical-tags">
+                                ${item.laboratorio.compostos.map(c => `<span class="chem-tag">${c}</span>`).join('')}
+                            </div>
+                            <div style="font-size: 0.75rem; margin-top:10px; opacity:0.8;">
+                                <strong>pH:</strong> ${item.laboratorio.ph} | <strong>Densidade:</strong> ${item.laboratorio.densidade}
+                            </div>
+                            <p style="font-size: 0.8rem; margin-top:8px; line-height:1.3">
+                                ${item.laboratorio.validacao}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="ai-insight">
+                        <div class="ai-icon">AI</div>
+                        <div class="ai-content">
+                            <strong>Interpretação Inteligente</strong>
+                            ${item.insightIA}
+                        </div>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function filterResults() {
+            const query = document.getElementById('mainSearch').value.toLowerCase();
+            
+            const filtered = atlasData.filter(item => {
+                const matchesSearch = item.nome.toLowerCase().includes(query) || 
+                                    item.tradicao.relato.toLowerCase().includes(query) ||
+                                    item.laboratorio.compostos.some(c => c.toLowerCase().includes(query)) ||
+                                    item.tags.some(t => t.toLowerCase().includes(query));
+                
+                const matchesFilter = currentFilter === 'todos' || 
+                                     (currentFilter === 'rituais' ? item.ritual : item.feiraId === currentFilter);
+                
+                return matchesSearch && matchesFilter;
+            });
+
+            renderCards(filtered);
+        }
+
+        function setFilter(el, filter) {
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            currentFilter = filter;
+            filterResults();
+        }
+
+        // Inicializar
+        window.onload = () => {
+            renderCards(atlasData);
+        };
+    </script>
+</body>
+</html>
+
